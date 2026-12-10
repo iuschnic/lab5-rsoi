@@ -1,0 +1,6 @@
+serviceName: "rentals"
+image:
+  repository: "cr.yandex/crp77029oqabcuhcsuvp/rentals"
+env:
+  ASPNETCORE_ENVIRONMENT: "Production"
+  ConnectionStrings__PostgresConnection: "Host=my-postgres-postgresql;Port=5432;Database=rentals;Username=postgres;Password=postgres"

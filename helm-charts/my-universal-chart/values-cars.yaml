@@ -1,0 +1,6 @@
+serviceName: "cars"
+image:
+  repository: "cr.yandex/crp77029oqabcuhcsuvp/cars"
+env:
+  ASPNETCORE_ENVIRONMENT: "Production"
+  ConnectionStrings__PostgresConnection: "Host=my-postgres-postgresql;Port=5432;Database=cars;Username=postgres;Password=postgres"

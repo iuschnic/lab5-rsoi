@@ -1,0 +1,40 @@
+replicaCount: 1
+
+# Имя сервиса (будет переопределено в values-*.yaml)
+serviceName: "default-service"
+
+image:
+  repository: "cr.yandex/<ID_ВАШЕГО_РЕЕСТРА>/default-service"
+  tag: "latest"
+  pullPolicy: IfNotPresent
+
+# Порт, который слушает контейнер
+containerPort: 8080
+
+# Ресурсы
+resources:
+  requests:
+    memory: "256Mi"
+    cpu: "100m"
+  limits:
+    memory: "512Mi"
+    cpu: "500m"
+
+# Переменные окружения
+env:
+  ASPNETCORE_ENVIRONMENT: "Development"
+
+# Настройки health-check
+livenessProbe:
+  httpGet:
+    path: /manage/health
+    port: 8080
+  initialDelaySeconds: 15
+  periodSeconds: 10
+
+readinessProbe:
+  httpGet:
+    path: /manage/health
+    port: 8080
+  initialDelaySeconds: 5
+  periodSeconds: 5
