@@ -101,6 +101,11 @@ jobs:
           kubectl rollout restart deployment cars
           kubectl rollout restart deployment rentals
           kubectl rollout restart deployment payments
+
+          kubectl delete pod -l app=gateway --grace-period=0 --force
+          kubectl delete pod -l app=cars --grace-period=0 --force
+          kubectl delete pod -l app=rentals --grace-period=0 --force
+          kubectl delete pod -l app=payments --grace-period=0 --force
           
           kubectl rollout status deployment/gateway --timeout=180s
           kubectl rollout status deployment/cars --timeout=180s
