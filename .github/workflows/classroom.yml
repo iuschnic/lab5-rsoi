@@ -125,12 +125,39 @@ jobs:
       #    kubectl wait -n default -l app=gateway pod --for=condition=Ready --timeout=3m
       
       # Автоматически подставляем IP Ingress в конфиг Postman
-      - name: Update Postman Environment with Ingress IP
+      #- name: Update Postman Environment with Ingress IP
+      #  run: |
+      #    INGRESS_IP=$(kubectl get ingress app-ingress -o jsonpath='{.status.loadBalancer.ingress[0].ip}')
+      #    echo "Ingress IP: $INGRESS_IP"
+          
+      #    sed -i "s|serviceUrlStub|http://$INGRESS_IP|g" v3/postman/environment.json
+          
+      #    cat v3/postman/environment.json
+      
+      - name: Inject secrets into Postman Environment
         run: |
           INGRESS_IP=$(kubectl get ingress app-ingress -o jsonpath='{.status.loadBalancer.ingress[0].ip}')
           echo "Ingress IP: $INGRESS_IP"
           
           sed -i "s|serviceUrlStub|http://$INGRESS_IP|g" v3/postman/environment.json
+
+          jq --arg username "${{ secrets.AUTH0_TEST_USERNAME }}" \
+            --arg password "${{ secrets.AUTH0_TEST_PASSWORD }}" \
+            --arg clientId "${{ secrets.AUTH0_CLIENT_ID }}" \
+            --arg clientSecret "${{ secrets.AUTH0_CLIENT_SECRET }}" \
+            --arg identityProviderUrl "https://dev-srk75brqmryb6d3t.us.auth0.com" \
+            --arg audience "https://lab5-rsoi-api" \
+            '.values |= map(
+                if .key == "username" then .value = $username
+                elif .key == "password" then .value = $password
+                elif .key == "clientId" then .value = $clientId
+                elif .key == "clientSecret" then .value = $clientSecret
+                elif .key == "identityProviderUrl" then .value = $identityProviderUrl
+                elif .key == "audience" then .value = $audience
+                else . end
+            )' v3/postman/environment.json > v3/postman/environment_filled.json
+          
+          cp v3/postman/environment_filled.json v3/postman/environment.json
           
           cat v3/postman/environment.json
       
@@ -161,20 +188,6 @@ jobs:
       - uses: education/autograding@v1
         id: autograder
         continue-on-error: true
-        with:
-          collection: v3/postman/collection.json
-          environment: v3/postman/environment.json
-          delayRequest: 100
-          reporters: '[ "cli" ]'
-          envVar: >-
-            [
-              {"key": "username", "value": "${{ secrets.AUTH0_TEST_USERNAME }}"},
-              {"key": "password", "value": "${{ secrets.AUTH0_TEST_PASSWORD }}"},
-              {"key": "clientId", "value": "${{ secrets.AUTH0_CLIENT_ID }}"},
-              {"key": "clientSecret", "value": "${{ secrets.AUTH0_CLIENT_SECRET }}"},
-              {"key": "identityProviderUrl", "value": "https://dev-srk75brqmryb6d3t.us.auth0.com"},
-              {"key": "audience", "value": "https://lab5-rsoi-api"}
-            ]
 
       - name: Github auto grader mark
         uses: Romanow/google-sheet-autograder-marker@v1.0
