@@ -17,9 +17,6 @@ builder.Configuration.AddEnvironmentVariables();
 var domain = builder.Configuration["Auth0:Domain"];
 var audience = builder.Configuration["Auth0:Audience"];
 
-Console.WriteLine($"DOMAIN: {domain}");
-Console.WriteLine($"AUDIENCE: {audience}");
-
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
