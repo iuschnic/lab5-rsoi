@@ -134,30 +134,19 @@ jobs:
           
       #    cat v3/postman/environment.json
       
-      - name: Inject secrets into Postman Environment
+      - name: Inject secrets and IP into Postman Environment
         run: |
           INGRESS_IP=$(kubectl get ingress app-ingress -o jsonpath='{.status.loadBalancer.ingress[0].ip}')
           echo "Ingress IP: $INGRESS_IP"
           
           sed -i "s|serviceUrlStub|http://$INGRESS_IP|g" v3/postman/environment.json
-
-          jq --arg username "${{ secrets.AUTH0_TEST_USERNAME }}" \
-            --arg password "${{ secrets.AUTH0_TEST_PASSWORD }}" \
-            --arg clientId "${{ secrets.AUTH0_CLIENT_ID }}" \
-            --arg clientSecret "${{ secrets.AUTH0_CLIENT_SECRET }}" \
-            --arg identityProviderUrl "https://dev-srk75brqmryb6d3t.us.auth0.com" \
-            --arg audience "https://lab5-rsoi-api" \
-            '.values |= map(
-                if .key == "username" then .value = $username
-                elif .key == "password" then .value = $password
-                elif .key == "clientId" then .value = $clientId
-                elif .key == "clientSecret" then .value = $clientSecret
-                elif .key == "identityProviderUrl" then .value = $identityProviderUrl
-                elif .key == "audience" then .value = $audience
-                else . end
-            )' v3/postman/environment.json > v3/postman/environment_filled.json
           
-          cp v3/postman/environment_filled.json v3/postman/environment.json
+          sed -i "s|identityProviderUrlStub|https://dev-srk75brqmryb6d3t.us.auth0.com|g" v3/postman/environment.json
+          sed -i "s|usernameStub|${{ secrets.AUTH0_TEST_USERNAME }}|g" v3/postman/environment.json
+          sed -i "s|passwordStub|${{ secrets.AUTH0_TEST_PASSWORD }}|g" v3/postman/environment.json
+          sed -i "s|clientIdStub|${{ secrets.AUTH0_CLIENT_ID }}|g" v3/postman/environment.json
+          sed -i "s|clientSecretStub|${{ secrets.AUTH0_CLIENT_SECRET }}|g" v3/postman/environment.json
+          sed -i "s|audienceStub|https://lab5-rsoi-api|g" v3/postman/environment.json
           
           cat v3/postman/environment.json
       

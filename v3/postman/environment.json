@@ -9,32 +9,32 @@
     },
     {
       "key": "identityProviderUrl",
-      "value": "",
+      "value": "identityProviderUrlStub",
       "enabled": true
     },
     {
       "key": "username",
-      "value": "",
+      "value": "usernameStub",
       "enabled": true
     },
     {
       "key": "password",
-      "value": "",
+      "value": "passwordStub",
       "enabled": true
     },
     {
       "key": "clientId",
-      "value": "",
+      "value": "clientIdStub",
       "enabled": true
     },
     {
       "key": "clientSecret",
-      "value": "",
+      "value": "clientSecretStub",
       "enabled": true
     },
     {
       "key": "audience",
-      "value": "",
+      "value": "audienceStub",
       "enabled": true
     }
   ],
