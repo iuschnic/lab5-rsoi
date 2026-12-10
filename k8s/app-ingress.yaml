@@ -1,0 +1,21 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: app-ingress
+  annotations:
+    gwin.yandex.cloud/externalIPv4Address: "auto"
+    gwin.yandex.cloud/groupName: "test-group"
+    gwin.yandex.cloud/subnets: "fl8nos6mt6jfm4an8u34"
+    gwin.yandex.cloud/securityGroups: "enp83h08anbfgh80fjum"
+spec:
+  ingressClassName: gwin-default
+  rules:
+  - http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: gateway # <-- ИЗМЕНЕНО
+            port:
+              number: 8080  # <-- ИЗМЕНЕНО

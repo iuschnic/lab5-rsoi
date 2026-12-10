@@ -1,0 +1,6 @@
+serviceName: "payments"
+image:
+  repository: "cr.yandex/crp77029oqabcuhcsuvp/payments"
+env:
+  ASPNETCORE_ENVIRONMENT: "Production"
+  ConnectionStrings__PostgresConnection: "Host=my-postgres-postgresql;Port=5432;Database=payments;Username=postgres;Password=postgres"

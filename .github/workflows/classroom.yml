@@ -13,15 +13,155 @@ jobs:
 
       - uses: docker/setup-buildx-action@v2
 
-      # TODO build, publish to docker hub, deploy to k8s
+      # Аутентификация в Yandex Container Registry
+      - name: Login to Yandex Container Registry
+        uses: yc-actions/yc-cr-login@v1
+        with:
+          yc-sa-json-credentials: ${{ secrets.YC_SA_JSON_CREDENTIALS }}
+ 
+      - name: Build and Push Images
+        env:
+          REGISTRY_ID: ${{ secrets.YC_REGISTRY_ID }}
+          TAG: ${{ github.sha }}
+        run: |
+          docker compose build
+          docker compose push
+      
+      - name: Get IAM Token
+        id: iam-token
+        uses: yc-actions/yc-iam-token@v1
+        with:
+          yc-sa-json-credentials: ${{ secrets.YC_SA_JSON_CREDENTIALS }}
+      
+      # Восстанавливаем kubeconfig из секрета
+      - name: Set up Kubeconfig
+        run: |
+          mkdir -p ~/.kube
+          echo "${{ secrets.KUBE_CONFIG }}" | base64 -d > ~/.kube/config
+          chmod 600 ~/.kube/config
+
+      # Перезаписываем credentials в kubeconfig на новый токен
+      - name: Update Kubeconfig with Token
+        run: |
+          # Эта команда заменит (или создаст) пользователя admin-user и пропишет ему свежий токен
+          kubectl config set-credentials yc-managed-k8s-cat4ku0qdf7lh0cl3u4s --token=${{ steps.iam-token.outputs.token }}
+      
+      # Установка Helm
+      - name: Install Helm
+        uses: azure/setup-helm@v4
+
+      # Удаляем старую базу (чтобы очистить данные)
+      - name: Cleanup PostgreSQL
+        run: |
+          kubectl delete deployment postgres --ignore-not-found
+          kubectl delete service my-postgres-postgresql --ignore-not-found
+          sleep 10
+
+      # Деплой PostgreSQL заново
+      - name: Deploy PostgreSQL
+        run: kubectl apply -f k8s/postgres-deployment.yaml
+      
+      # Ждем, пока база запустится и накатит миграции/данные
+      - name: Wait for PostgreSQL
+        run: |
+          kubectl wait --for=condition=ready pod -l app=postgres --timeout=120s
+      
+      # создание баз
+      - name: Create Databases
+        run: |
+          sleep 50
+          kubectl exec deployment/postgres -- psql -U postgres -c "CREATE DATABASE cars;"
+          kubectl exec deployment/postgres -- psql -U postgres -c "CREATE DATABASE rentals;"
+          kubectl exec deployment/postgres -- psql -U postgres -c "CREATE DATABASE payments;"
+
+      - name: Deploy with Helm
+        run: |
+          CHART_PATH=./helm-charts/my-universal-chart
+          IMAGE_TAG=${{ github.sha }}
+          
+          helm upgrade --install gateway $CHART_PATH -f $CHART_PATH/values-gateway.yaml \
+            --set image.tag=$IMAGE_TAG
+          
+          helm upgrade --install cars $CHART_PATH -f $CHART_PATH/values-cars.yaml \
+            --set image.tag=$IMAGE_TAG
+          
+          helm upgrade --install rentals $CHART_PATH -f $CHART_PATH/values-rentals.yaml \
+            --set image.tag=$IMAGE_TAG
+          
+          helm upgrade --install payments $CHART_PATH -f $CHART_PATH/values-payments.yaml \
+            --set image.tag=$IMAGE_TAG
+      
+      - name: Force restart deployments
+        run: |
+          kubectl rollout restart deployment gateway
+          kubectl rollout restart deployment cars
+          kubectl rollout restart deployment rentals
+          kubectl rollout restart deployment payments
+
+      # Деплой Ingress
+      - name: Deploy Ingress
+        run: kubectl apply -f k8s/app-ingress.yaml
+      
+      # Установка newman
+      - name: Install Newman
+        run: npm install -g newman
+
+      # Ожидание готовности ВСЕХ сервисов
+      - name: Wait before services are ready
+        run: |
+          kubectl wait -n default -l app=cars pod --for=condition=Ready --timeout=3m
+          kubectl wait -n default -l app=rentals pod --for=condition=Ready --timeout=3m
+          kubectl wait -n default -l app=payments pod --for=condition=Ready --timeout=3m
+          kubectl wait -n default -l app=gateway pod --for=condition=Ready --timeout=3m
+      
+      - name: Wait for all deployments to complete rollout
+        run: |
+          kubectl rollout status deployment/cars --timeout=180s
+          kubectl rollout status deployment/rentals --timeout=180s
+          kubectl rollout status deployment/payments --timeout=180s
+          kubectl rollout status deployment/gateway --timeout=180s
+      
+      # Автоматически подставляем IP Ingress в конфиг Postman
+      - name: Update Postman Environment with Ingress IP
+        run: |
+          INGRESS_IP=$(kubectl get ingress app-ingress -o jsonpath='{.status.loadBalancer.ingress[0].ip}')
+          echo "Ingress IP: $INGRESS_IP"
+          
+          sed -i "s|http://localhost:8080|http://$INGRESS_IP|g" v3/postman/environment.json
+          
+          cat v3/postman/environment.json
+      
+      - name: Warm up services
+        run: |
+          kubectl exec deployment/gateway -- curl -f http://localhost:8080/manage/health
+          kubectl exec deployment/cars -- curl -f http://localhost:8080/manage/health
+          kubectl exec deployment/rentals -- curl -f http://localhost:8080/manage/health
+          kubectl exec deployment/payments -- curl -f http://localhost:8080/manage/health
+
+      #- name: Run API Tests
+      #  uses: matt-ball/newman-action@master
+      #  with:
+      #    collection: v3/postman/collection.json
+      #    environment: v3/postman/environment.json
+      #    delayRequest: 100
+      #    reporters: '[ "cli" ]'
 
       - name: Run API Tests
         uses: matt-ball/newman-action@master
         with:
-          collection: <variant>/postman/collection.json
-          environment: <variant>/postman/environment.json
+          collection: v3/postman/collection.json
+          environment: v3/postman/environment.json
           delayRequest: 100
           reporters: '[ "cli" ]'
+          envVar: >-
+            [
+              {"key": "username", "value": "${{ secrets.AUTH0_TEST_USERNAME }}"},
+              {"key": "password", "value": "${{ secrets.AUTH0_TEST_PASSWORD }}"},
+              {"key": "clientId", "value": "${{ secrets.AUTH0_CLIENT_ID }}"},
+              {"key": "clientSecret", "value": "${{ secrets.AUTH0_CLIENT_SECRET }}"},
+              {"key": "identityProviderUrl", "value": "https://dev-srk75brqmryb6d3t.us.auth0.com/"},
+              {"key": "audience", "value": "https://lab5-rsoi-api"}
+            ]
 
       - uses: education/autograding@v1
         id: autograder
