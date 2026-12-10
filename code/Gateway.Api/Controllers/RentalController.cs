@@ -48,7 +48,7 @@ public class RentalController : ControllerBase
         Guid rentalUid,
         CancellationToken cancellationToken = default)
     {
-        var username = User.FindFirst("name")?.Value
+        var username = User.FindFirst("sub")?.Value
                        ?? User.FindFirst(ClaimTypes.Name)?.Value
                        ?? User.Identity?.Name;
         if (string.IsNullOrEmpty(username))
@@ -67,7 +67,7 @@ public class RentalController : ControllerBase
         [FromBody] CreateRentalRequest request,
         CancellationToken cancellationToken = default)
     {
-        var username = User.FindFirst("name")?.Value
+        var username = User.FindFirst("sub")?.Value
                        ?? User.FindFirst(ClaimTypes.Name)?.Value
                        ?? User.Identity?.Name;
         if (string.IsNullOrEmpty(username))
@@ -92,7 +92,7 @@ public class RentalController : ControllerBase
         Guid rentalUid,
         CancellationToken cancellationToken = default)
     {
-        var username = User.FindFirst("name")?.Value
+        var username = User.FindFirst("sub")?.Value
                        ?? User.FindFirst(ClaimTypes.Name)?.Value
                        ?? User.Identity?.Name;
         if (string.IsNullOrEmpty(username))
@@ -111,7 +111,7 @@ public class RentalController : ControllerBase
         Guid rentalUid,
         CancellationToken cancellationToken = default)
     {
-        var username = User.FindFirst("name")?.Value
+        var username = User.FindFirst("sub")?.Value
                        ?? User.FindFirst(ClaimTypes.Name)?.Value
                        ?? User.Identity?.Name;
         if (string.IsNullOrEmpty(username))

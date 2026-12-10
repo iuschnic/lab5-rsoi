@@ -266,16 +266,6 @@
 							"listen": "test",
 							"script": {
 								"exec": [
-									"// --- ОТЛАДКА НАЧАЛО ---",
-                                    "console.log('=== DEBUG START: Create Rental ===');",
-                                    "console.log('Token:', pm.collectionVariables.get('authorizationToken') ? 'EXISTS' : 'EMPTY');",
-                                    "console.log('Status Code:', pm.response.code);",
-                                    "try {",
-                                    "    console.log('Response Body:', JSON.stringify(pm.response.json()));",
-                                    "} catch (e) {",
-                                    "    console.log('Response Body (raw):', pm.response.text());",
-                                    "}",
-                                    "// --- ОТЛАДКА КОНЕЦ ---",
 									"const moment = require(\"moment\")",
 									"",
 									"pm.test(\"Забронировать автомобиль\", () => {",
