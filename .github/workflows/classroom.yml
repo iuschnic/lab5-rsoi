@@ -155,6 +155,20 @@ jobs:
       - uses: education/autograding@v1
         id: autograder
         continue-on-error: true
+        with:
+          collection: v3/postman/collection.json
+          environment: v3/postman/environment.json
+          delayRequest: 100
+          reporters: '[ "cli" ]'
+          envVar: >-
+            [
+              {"key": "username", "value": "${{ secrets.AUTH0_TEST_USERNAME }}"},
+              {"key": "password", "value": "${{ secrets.AUTH0_TEST_PASSWORD }}"},
+              {"key": "clientId", "value": "${{ secrets.AUTH0_CLIENT_ID }}"},
+              {"key": "clientSecret", "value": "${{ secrets.AUTH0_CLIENT_SECRET }}"},
+              {"key": "identityProviderUrl", "value": "https://dev-srk75brqmryb6d3t.us.auth0.com"},
+              {"key": "audience", "value": "https://lab5-rsoi-api"}
+            ]
 
       - name: Github auto grader mark
         uses: Romanow/google-sheet-autograder-marker@v1.0
