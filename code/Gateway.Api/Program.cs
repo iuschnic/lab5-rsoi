@@ -36,6 +36,12 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             },
             OnTokenValidated = ctx =>
             {
+                Console.WriteLine("=== RAW TOKEN CLAIMS ===");
+                foreach (var claim in ctx.Principal.Claims)
+                {
+                    Console.WriteLine($"Type: {claim.Type} | Value: {claim.Value}");
+                }
+                Console.WriteLine("========================");
                 Console.WriteLine("[JwtTokenValidated] Token passed validation.");
                 return Task.CompletedTask;
             }
