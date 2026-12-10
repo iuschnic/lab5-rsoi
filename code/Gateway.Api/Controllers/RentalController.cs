@@ -29,9 +29,7 @@ public class RentalController : ControllerBase
     public async Task<ActionResult<IReadOnlyList<RentalResponse>>> GetRentals(
         CancellationToken cancellationToken = default)
     {
-        var username = User.FindFirst("name")?.Value
-                       ?? User.FindFirst(ClaimTypes.Name)?.Value
-                       ?? User.Identity?.Name;
+        var username = User.FindFirst("https://lab5-rsoi-api/username")?.Value;
         if (string.IsNullOrEmpty(username))
             return Unauthorized("Username claim not found in token.");
         var rentals = await _carRentalService.GetUserRentalsAsync(username, cancellationToken);
@@ -48,9 +46,7 @@ public class RentalController : ControllerBase
         Guid rentalUid,
         CancellationToken cancellationToken = default)
     {
-        var username = User.FindFirst("sub")?.Value
-                       ?? User.FindFirst(ClaimTypes.Name)?.Value
-                       ?? User.Identity?.Name;
+        var username = User.FindFirst("https://lab5-rsoi-api/username")?.Value;
         if (string.IsNullOrEmpty(username))
             return Unauthorized("Username claim not found in token.");
         var rental = await _carRentalService.GetUserRentalAsync(rentalUid, username, cancellationToken);
@@ -67,9 +63,7 @@ public class RentalController : ControllerBase
         [FromBody] CreateRentalRequest request,
         CancellationToken cancellationToken = default)
     {
-        var username = User.FindFirst("sub")?.Value
-                       ?? User.FindFirst(ClaimTypes.Name)?.Value
-                       ?? User.Identity?.Name;
+        var username = User.FindFirst("https://lab5-rsoi-api/username")?.Value;
         if (string.IsNullOrEmpty(username))
             return Unauthorized("Username claim not found in token.");
         var rental = await _carRentalService.CreateRentalAsync(
@@ -92,9 +86,7 @@ public class RentalController : ControllerBase
         Guid rentalUid,
         CancellationToken cancellationToken = default)
     {
-        var username = User.FindFirst("sub")?.Value
-                       ?? User.FindFirst(ClaimTypes.Name)?.Value
-                       ?? User.Identity?.Name;
+        var username = User.FindFirst("https://lab5-rsoi-api/username")?.Value;
         if (string.IsNullOrEmpty(username))
             return Unauthorized("Username claim not found in token.");
         await _carRentalService.FinishRentalAsync(rentalUid, username, cancellationToken);
@@ -111,9 +103,7 @@ public class RentalController : ControllerBase
         Guid rentalUid,
         CancellationToken cancellationToken = default)
     {
-        var username = User.FindFirst("sub")?.Value
-                       ?? User.FindFirst(ClaimTypes.Name)?.Value
-                       ?? User.Identity?.Name;
+        var username = User.FindFirst("https://lab5-rsoi-api/username")?.Value;
         if (string.IsNullOrEmpty(username))
             return Unauthorized("Username claim not found in token.");
         await _carRentalService.CancelRentalAsync(rentalUid, username, cancellationToken);
