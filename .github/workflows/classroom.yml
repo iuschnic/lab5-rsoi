@@ -73,7 +73,6 @@ jobs:
       # создание баз
       - name: Create Databases
         run: |
-          sleep 50
           kubectl exec deployment/postgres -- psql -U postgres -c "CREATE DATABASE cars;"
           kubectl exec deployment/postgres -- psql -U postgres -c "CREATE DATABASE rentals;"
           kubectl exec deployment/postgres -- psql -U postgres -c "CREATE DATABASE payments;"
@@ -131,7 +130,7 @@ jobs:
           INGRESS_IP=$(kubectl get ingress app-ingress -o jsonpath='{.status.loadBalancer.ingress[0].ip}')
           echo "Ingress IP: $INGRESS_IP"
           
-          sed -i "s|http://localhost:8080|http://$INGRESS_IP|g" v3/postman/environment.json
+          sed -i "s|serviceUrlStub|http://$INGRESS_IP|g" v3/postman/environment.json
           
           cat v3/postman/environment.json
       
@@ -141,14 +140,6 @@ jobs:
           kubectl exec deployment/cars -- curl -f http://localhost:8080/manage/health
           kubectl exec deployment/rentals -- curl -f http://localhost:8080/manage/health
           kubectl exec deployment/payments -- curl -f http://localhost:8080/manage/health
-
-      #- name: Run API Tests
-      #  uses: matt-ball/newman-action@master
-      #  with:
-      #    collection: v3/postman/collection.json
-      #    environment: v3/postman/environment.json
-      #    delayRequest: 100
-      #    reporters: '[ "cli" ]'
 
       - name: Run API Tests
         uses: matt-ball/newman-action@master
@@ -163,7 +154,7 @@ jobs:
               {"key": "password", "value": "${{ secrets.AUTH0_TEST_PASSWORD }}"},
               {"key": "clientId", "value": "${{ secrets.AUTH0_CLIENT_ID }}"},
               {"key": "clientSecret", "value": "${{ secrets.AUTH0_CLIENT_SECRET }}"},
-              {"key": "identityProviderUrl", "value": "https://dev-srk75brqmryb6d3t.us.auth0.com/"},
+              {"key": "identityProviderUrl", "value": "https://dev-srk75brqmryb6d3t.us.auth0.com"},
               {"key": "audience", "value": "https://lab5-rsoi-api"}
             ]
 
