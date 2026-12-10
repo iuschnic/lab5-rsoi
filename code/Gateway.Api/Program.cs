@@ -18,7 +18,7 @@ var audience = builder.Configuration["Auth0:Audience"];
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
-        options.Authority = $"https://{domain}/";
+        options.Authority = domain;
         options.Audience = audience;
         options.TokenValidationParameters = new TokenValidationParameters
         {
