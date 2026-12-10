@@ -73,6 +73,7 @@ jobs:
       # создание баз
       - name: Create Databases
         run: |
+          sleep 40
           kubectl exec deployment/postgres -- psql -U postgres -c "CREATE DATABASE cars;"
           kubectl exec deployment/postgres -- psql -U postgres -c "CREATE DATABASE rentals;"
           kubectl exec deployment/postgres -- psql -U postgres -c "CREATE DATABASE payments;"
